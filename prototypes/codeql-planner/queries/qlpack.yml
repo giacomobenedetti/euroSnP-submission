@@ -1,0 +1,4 @@
+name: fritkot/goal-planner
+version: 0.0.1
+dependencies:
+  codeql/actions-all: 0.7.0

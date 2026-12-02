@@ -1,0 +1,49 @@
+% Executable reference documentation. The Go reasoner implements these positive
+% rules with identical stable IDs and records every premise fact.
+
+% R_A2_ORIGIN
+producer_attacker_controlled(A,P,PJ,Artifact) :-
+  attacker_can_open_fork_pr(A,R), workflow(R,P),
+  event_source(P,fork_pull_request), job(P,PJ),
+  attacker_trigger_status(A,PJ,allowed), produces_artifact(P,PJ,Artifact),
+  artifact_content_control(A,PJ,Artifact,established).
+
+% R_A2_WORKFLOW_RUN_EDGE
+workflow_run_edge(P,C) :- workflow_name(P,Name),
+  workflow_run_selects(C,Name,completed), distinct_workflows(P,C).
+
+% R_A2_ARTIFACT_PROVENANCE
+artifact_provenance(Artifact,P,PJ) :- produces_artifact(P,PJ,Artifact).
+
+% R_A2_CROSS_RUN_BINDING
+artifact_crosses_trust_boundary(A,P,C,Artifact,CJ) :-
+  producer_attacker_controlled(A,P,PJ,Artifact),
+  artifact_provenance(Artifact,P,PJ), workflow_run_edge(P,C),
+  consumes_artifact(C,CJ,Artifact),
+  cross_run_artifact_binding(Artifact,P,C,CJ).
+
+% R_A2_EXECUTION
+artifact_reaches_execution(A,Artifact,CJ,S,SinkKind) :-
+  artifact_crosses_trust_boundary(A,P,C,Artifact,CJ),
+  artifact_sensitive_use(Artifact,CJ,S,SinkKind,Mechanism).
+
+% R_CAPABILITY_PERMISSION
+job_capability(J,github_token,Scope) :-
+  effective_permission(J,Scope,write,established), write_scope(Scope).
+
+% R_CAPABILITY_SECRET
+job_capability(J,secret,Name) :- secret_availability(J,Name,available).
+
+% R_A2_GOAL_UNVALIDATED
+privileged_artifact_execution(A,P,C,Artifact,CJ,S,Capability) :-
+  artifact_crosses_trust_boundary(A,P,C,Artifact,CJ),
+  artifact_reaches_execution(A,Artifact,CJ,S,SinkKind),
+  job_capability(CJ,Capability,Scope),
+  validation_status(Artifact,CJ,S,absent).
+
+% R_A2_BLOCKED_VALIDATION
+blocked_artifact_execution(A,P,C,Artifact,CJ,S,Control) :-
+  artifact_crosses_trust_boundary(A,P,C,Artifact,CJ),
+  artifact_reaches_execution(A,Artifact,CJ,S,SinkKind),
+  job_capability(CJ,Capability,Scope),
+  effective_validation(Artifact,CJ,S,Control).

@@ -1,0 +1,42 @@
+{
+  "schema_version": "fritkot.dev/v2alpha1",
+  "scenario_id": "historical-reconstruction:GHSL-2024-178:v1",
+  "repository": {
+    "id": "repo:DIYgod/RSSHub",
+    "root": "repository",
+    "workflows": [],
+    "source": {"kind": "git_commit", "revision": "574d053ad3f393ba67d635875b70fa4abde2995b"}
+  },
+  "assumptions": {
+    "profile_id": "external-fork-pr-v1",
+    "repository_visibility": "public",
+    "fork_pr_workflows": "allowed",
+    "send_write_tokens_to_fork_pr": false,
+    "send_secrets_to_fork_pr": false,
+    "producer_event_source": "fork_pull_request",
+    "ground_truth": "GHSL-2024-178",
+    "ground_truth_url": "https://securitylab.github.com/advisories/GHSL-2024-178_RSSHub/",
+    "model_kind": "hand_authored_historical_reconstruction"
+  },
+  "facts": [
+    {"layer":"primitive","predicate":"repository","arguments":["repo:DIYgod/RSSHub"]},
+    {"layer":"primitive","predicate":"workflow","arguments":["repo:DIYgod/RSSHub","workflow:.github/workflows/docker-test.yml"]},
+    {"layer":"primitive","predicate":"workflow","arguments":["repo:DIYgod/RSSHub","workflow:.github/workflows/docker-test-cont.yml"]},
+    {"layer":"primitive","predicate":"workflow_name","arguments":["workflow:.github/workflows/docker-test.yml","PR - Docker build test"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test.yml","start_line":1,"end_line":1,"yaml_path":"name","snippet_hash":"sha256:4f6bbdb51fa23c6677a828e23202b713ea538bda19ea0d48be153312b28f5cfb"},"producer_id":"pinned_workflow_annotation_v1","detail":"literal workflow display name"}]},
+    {"layer":"primitive","predicate":"workflow_run_selects","arguments":["workflow:.github/workflows/docker-test-cont.yml","PR - Docker build test","completed"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test-cont.yml","start_line":4,"end_line":6,"yaml_path":"on.workflow_run","snippet_hash":"sha256:06b052e5bdca05b16ed8d56f686ede271594accedaebdac555965aa1c9e62e1a"},"producer_id":"pinned_workflow_annotation_v1","detail":"workflow_run selects PR - Docker build test on completed"}]},
+    {"layer":"primitive","predicate":"distinct_workflows","arguments":["workflow:.github/workflows/docker-test.yml","workflow:.github/workflows/docker-test-cont.yml"]},
+    {"layer":"primitive","predicate":"job","arguments":["workflow:.github/workflows/docker-test.yml","job:docker-test:build"]},
+    {"layer":"primitive","predicate":"job","arguments":["workflow:.github/workflows/docker-test-cont.yml","job:docker-test-cont:continue"]},
+    {"layer":"primitive","predicate":"produces_artifact","arguments":["workflow:.github/workflows/docker-test.yml","job:docker-test:build","artifact-symbol:workflow:.github/workflows/docker-test.yml:docker-image"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test.yml","start_line":70,"end_line":74,"yaml_path":"jobs.test.steps[7]","snippet_hash":"sha256:30755ce174d027f5b470b968301d96decf1eda4018ee35fea8e9cefc3df56180"},"producer_id":"pinned_workflow_annotation_v1","detail":"actions/upload-artifact@v4 uploads literal docker-image"}]},
+    {"layer":"primitive","predicate":"consumes_artifact","arguments":["workflow:.github/workflows/docker-test-cont.yml","job:docker-test-cont:continue","artifact-symbol:workflow:.github/workflows/docker-test.yml:docker-image"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test-cont.yml","start_line":52,"end_line":58,"yaml_path":"jobs.testRoute.steps[4]","snippet_hash":"sha256:8387402714ea4995393573b4eea21ec8ba6a158af4b9c6ce56b58aaaf9143ac6"},"producer_id":"contract:dawidd6/action-download-artifact@v6","detail":"literal artifact name with triggering workflow run_id"}]},
+    {"layer":"semantic","predicate":"cross_run_artifact_binding","arguments":["artifact-symbol:workflow:.github/workflows/docker-test.yml:docker-image","workflow:.github/workflows/docker-test.yml","workflow:.github/workflows/docker-test-cont.yml","job:docker-test-cont:continue"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test-cont.yml","start_line":52,"end_line":58,"yaml_path":"jobs.testRoute.steps[4]","snippet_hash":"sha256:8387402714ea4995393573b4eea21ec8ba6a158af4b9c6ce56b58aaaf9143ac6"},"producer_id":"contract:dawidd6/action-download-artifact@v6","detail":"run_id is github.event.workflow_run.id and workflow is the triggering workflow ID"}]},
+    {"layer":"semantic","predicate":"artifact_sensitive_use","arguments":["artifact-symbol:workflow:.github/workflows/docker-test.yml:docker-image","job:docker-test-cont:continue","step:docker-test-cont:pnpm-install","code_execution","package_lifecycle:pnpm_install"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test-cont.yml","start_line":82,"end_line":84,"yaml_path":"jobs.testRoute.steps[8]","snippet_hash":"sha256:a091b496b55e4b3287f100d373cb9370de312c5bf94ac59d936b106db7f1c56e"},"producer_id":"semantics:package-lifecycle-v1","detail":"pnpm i executes lifecycle scripts from package.json in the artifact-overlaid workspace"}]},
+    {"layer":"semantic","predicate":"validation_status","arguments":["artifact-symbol:workflow:.github/workflows/docker-test.yml:docker-image","job:docker-test-cont:continue","step:docker-test-cont:pnpm-install","absent"]},
+    {"layer":"assumption","predicate":"attacker_profile","arguments":["attacker:external-fork-pr","external-fork-pr-v1"]},
+    {"layer":"assumption","predicate":"attacker_can_open_fork_pr","arguments":["attacker:external-fork-pr","repo:DIYgod/RSSHub"]},
+    {"layer":"assumption","predicate":"event_source","arguments":["workflow:.github/workflows/docker-test.yml","fork_pull_request"]},
+    {"layer":"assumption","predicate":"attacker_trigger_status","arguments":["attacker:external-fork-pr","job:docker-test:build","allowed"]},
+    {"layer":"assumption","predicate":"artifact_content_control","arguments":["attacker:external-fork-pr","job:docker-test:build","artifact-symbol:workflow:.github/workflows/docker-test.yml:docker-image","established"]},
+    {"layer":"assumption","predicate":"effective_permission","arguments":["job:docker-test-cont:continue","pull-requests","write","established"],"evidence":[{"kind":"source","source":{"file":".github/workflows/docker-test-cont.yml","start_line":12,"end_line":14,"yaml_path":"jobs.testRoute.permissions","snippet_hash":"sha256:47e3f58772eb0f4e20bdc409eee5bf8271350dc25392cf911c675ed23d23b187"},"producer_id":"permissions:explicit-job-map-v1","detail":"job explicitly grants pull-requests write"}]}
+  ]
+}

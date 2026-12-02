@@ -1,0 +1,58 @@
+{
+  "schema": "reviewed-verifier-contracts-v1",
+  "review_provenance": "Manual source review in evaluation/artifact-authorization-pilot-2026-10-30/MANUAL-REVIEW.md; development knowledge, not held-out inference",
+  "contracts": [
+    {
+      "name": "reviewed-inline-event-pr-verifier-v1",
+      "kind": "inline",
+      "sha256": "9c86911725651039305828721a8ed7a2da6512b004c220dc4f93ce5db08ae869",
+      "authority_env": {
+        "GH_REPO": "github.repository",
+        "WF_HEAD_SHA": "github.event.workflow_run.head_sha",
+        "WF_HEAD_REPO": "github.event.workflow_run.head_repository.full_name",
+        "WF_PR_NUMBERS": "toJSON(github.event.workflow_run.pull_requests.*.number)"
+      },
+      "metadata_env": {
+        "META_PR_NUMBER": "pr_number",
+        "META_HEAD_SHA": "head_sha",
+        "META_HEAD_REPO": "head_repo"
+      },
+      "binds": [
+        "pr_number",
+        "head_sha"
+      ],
+      "outputs": [],
+      "limitations": [
+        "Reviewed exact script bytes only",
+        "Fork lookup may return no PR; legitimate fork preservation not established"
+      ]
+    },
+    {
+      "name": "reviewed-unique-fork-head-verifier-v1",
+      "kind": "helper",
+      "sha256": "33b0b24046439a241732c678e957447986c8e6e357100ec49450e5a003f11f4a",
+      "path": ".github/scripts/verify-workflow-run-pr-identity.cjs",
+      "authority_env": {
+        "GH_REPO": "github.repository",
+        "WF_HEAD_SHA": "github.event.workflow_run.head_sha",
+        "WF_HEAD_REPO": "github.event.workflow_run.head_repository.full_name",
+        "WF_HEAD_BRANCH": "github.event.workflow_run.head_branch"
+      },
+      "binds": [
+        "pr_number",
+        "head_sha",
+        "head_ref"
+      ],
+      "outputs": [
+        "pr_number",
+        "head_sha",
+        "head_ref"
+      ],
+      "limitations": [
+        "Exact helper bytes and trusted checkout required",
+        "Authoritative API response assumed correct",
+        "Dynamic PR churn and branch reuse outside model"
+      ]
+    }
+  ]
+}

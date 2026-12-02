@@ -1,0 +1,15 @@
+{
+  "goal": "privileged_untrusted_execution",
+  "assumptions": {
+    "codeql_flows_feasible": true,
+    "declared_token_writes_available": true,
+    "available_secrets": [".github/workflows/ci-failure-comment.yml#on-failure:API_TOKEN"]
+  },
+  "constraints": {
+    "preserve_triggers": true,
+    "preserve_jobs": true,
+    "preserve_step_guards": true,
+    "required_permissions": {},
+    "required_secrets": {}
+  }
+}

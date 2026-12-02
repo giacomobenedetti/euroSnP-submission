@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fritkot.dev/schemas/v2alpha1/assessment.schema.json",
+  "title": "FRITKOT V2 assessment",
+  "type": "object",
+  "required": ["schema_version", "tool_version", "model_version", "attack_module_versions", "input_digest", "backend", "repository_status", "assessments"],
+  "properties": {
+    "schema_version": {"const": "fritkot.dev/v2alpha1"},
+    "tool_version": {"type": "string"},
+    "model_version": {"type": "string"},
+    "attack_module_versions": {"type": "object"},
+    "input_digest": {"type": "string", "pattern": "^sha256:"},
+    "backend": {"enum": ["go_conformance_oracle", "mulval"]},
+    "repository_status": {"enum": ["reachable_present", "blocked_only", "unresolved_only", "no_candidates_in_supported_model", "analysis_failed"]},
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "attack_id", "status", "attacker_profile", "subjects", "capabilities", "terminal_fact_ids", "obligations"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^assessment:sha256:"},
+          "attack_id": {"const": "A2_ARTIFACT_POISONING"},
+          "status": {"enum": ["reachable", "blocked", "unresolved", "not_applicable"]},
+          "attacker_profile": {"type": "string"},
+          "subjects": {"type": "object"},
+          "capabilities": {"type": "array"},
+          "terminal_fact_ids": {"type": "array", "items": {"type": "string"}},
+          "obligations": {"type": "array"},
+          "derivation": {"type": "object"}
+        }
+      }
+    }
+  }
+}

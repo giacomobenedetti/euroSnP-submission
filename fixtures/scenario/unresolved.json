@@ -1,0 +1,26 @@
+{
+  "schema_version": "fritkot.dev/v2alpha1",
+  "scenario_id": "scenario:a2-unresolved-v1",
+  "repository": {"id":"repo:example/unresolved","root":".","workflows":[],"source":{"kind":"scenario","revision":"v1"}},
+  "assumptions": {"profile_id":"external-fork-pr-v1","repository_visibility":"public","fork_pr_workflows":"allowed","send_write_tokens_to_fork_pr":false,"send_secrets_to_fork_pr":false,"producer_event_source":"fork_pull_request"},
+  "facts": [
+    {"layer":"primitive","predicate":"repository","arguments":["repo:example/unresolved"]},
+    {"layer":"primitive","predicate":"workflow","arguments":["repo:example/unresolved","workflow:producer"]},
+    {"layer":"primitive","predicate":"workflow","arguments":["repo:example/unresolved","workflow:consumer"]},
+    {"layer":"primitive","predicate":"workflow_name","arguments":["workflow:producer","PR Build"]},
+    {"layer":"primitive","predicate":"workflow_run_selects","arguments":["workflow:consumer","PR Build","completed"]},
+    {"layer":"primitive","predicate":"distinct_workflows","arguments":["workflow:producer","workflow:consumer"]},
+    {"layer":"primitive","predicate":"job","arguments":["workflow:producer","job:producer:build"]},
+    {"layer":"primitive","predicate":"job","arguments":["workflow:consumer","job:consumer:release"]},
+    {"layer":"primitive","predicate":"produces_artifact","arguments":["workflow:producer","job:producer:build","artifact-symbol:workflow:producer:bundle"]},
+    {"layer":"primitive","predicate":"consumes_artifact","arguments":["workflow:consumer","job:consumer:release","artifact-symbol:workflow:producer:bundle"]},
+    {"layer":"semantic","predicate":"cross_run_artifact_binding","arguments":["artifact-symbol:workflow:producer:bundle","workflow:producer","workflow:consumer","job:consumer:release"]},
+    {"layer":"unknown","predicate":"unknown_semantic_transition","arguments":["step:consumer:003","opaque third-party action may consume artifact bytes"],"confidence":"unknown"},
+    {"layer":"assumption","predicate":"attacker_profile","arguments":["attacker:external","external-fork-pr-v1"]},
+    {"layer":"assumption","predicate":"attacker_can_open_fork_pr","arguments":["attacker:external","repo:example/unresolved"]},
+    {"layer":"assumption","predicate":"event_source","arguments":["workflow:producer","fork_pull_request"]},
+    {"layer":"assumption","predicate":"attacker_trigger_status","arguments":["attacker:external","job:producer:build","allowed"]},
+    {"layer":"assumption","predicate":"artifact_content_control","arguments":["attacker:external","job:producer:build","artifact-symbol:workflow:producer:bundle","established"]},
+    {"layer":"assumption","predicate":"effective_permission","arguments":["job:consumer:release","contents","write","established"]}
+  ]
+}

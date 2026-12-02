@@ -1,0 +1,10 @@
+{
+  "repository": "spiffe/spire",
+  "revision": "ef8527ec91013c6c1b4741e0f6ac0786576e620e",
+  "files": {
+    ".github/workflows/assign_reviewer_review_capture.yaml": "sha256:8e78889c43b39f8da628e7d26098edeef332f3890124da9d53f3ce221cc727ac",
+    ".github/workflows/assign_reviewer_review_apply.yaml": "sha256:0f726e15366fa28bf8f6a16762d235c9a5fc6b9389e545c432b672bb138d17de"
+  },
+  "retrieved_from": "https://raw.githubusercontent.com/spiffe/spire/ef8527ec91013c6c1b4741e0f6ac0786576e620e/.github/workflows/",
+  "retrieved_at": "2026-10-19"
+}

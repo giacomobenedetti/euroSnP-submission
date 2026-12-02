@@ -1,0 +1,5 @@
+# Built tools and CodeQL (scripts/setup.sh)
+/.cache/
+# Analysis results (scripts/analyze.sh)
+/out/
+.DS_Store

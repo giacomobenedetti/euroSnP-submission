@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fritkot.dev/schemas/v2alpha1/model.schema.json",
+  "title": "FRITKOT V2 normalized model",
+  "type": "object",
+  "required": ["schema_version", "tool_version", "model_version", "attack_module_versions", "input_digest", "repository", "assumptions", "diagnostics"],
+  "properties": {
+    "schema_version": {"const": "fritkot.dev/v2alpha1"},
+    "tool_version": {"type": "string"},
+    "model_version": {"const": "github-actions-model-2026-10-v1"},
+    "attack_module_versions": {"type": "object"},
+    "input_digest": {"type": "string", "pattern": "^sha256:"},
+    "repository": {"type": "object"},
+    "assumptions": {"type": "object"},
+    "diagnostics": {"type": "array"}
+  }
+}

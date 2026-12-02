@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fritkot.dev/schemas/v2alpha1/facts.schema.json",
+  "title": "FRITKOT V2 facts",
+  "type": "object",
+  "required": ["schema_version", "tool_version", "model_version", "attack_module_versions", "input_digest", "facts", "diagnostics"],
+  "properties": {
+    "schema_version": {"const": "fritkot.dev/v2alpha1"},
+    "tool_version": {"type": "string"},
+    "model_version": {"type": "string"},
+    "attack_module_versions": {"type": "object"},
+    "input_digest": {"type": "string", "pattern": "^sha256:"},
+    "diagnostics": {"type": "array"},
+    "facts": {"type": "array", "items": {"$ref": "#/$defs/fact"}}
+  },
+  "$defs": {
+    "fact": {
+      "type": "object",
+      "required": ["id", "layer", "predicate", "arguments", "confidence", "evidence"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^fact:sha256:"},
+        "layer": {"type": "string"},
+        "predicate": {"type": "string"},
+        "arguments": {"type": "array", "items": {"type": "string"}},
+        "confidence": {"enum": ["established", "unknown"]},
+        "evidence": {"type": "array", "minItems": 1},
+        "derivation": {"type": "object", "required": ["rule_id", "premise_ids"]}
+      }
+    }
+  }
+}

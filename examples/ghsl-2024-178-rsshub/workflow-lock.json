@@ -1,0 +1,10 @@
+{
+  "repository": "DIYgod/RSSHub",
+  "revision": "574d053ad3f393ba67d635875b70fa4abde2995b",
+  "files": {
+    ".github/workflows/docker-test.yml": "sha256:037c3b43e2db41ecb57cb4dc91f76d9b1fa10732351b76ae1ed420d31d6bd0b2",
+    ".github/workflows/docker-test-cont.yml": "sha256:b0465e7f024484c88e02e78a7282ba8782a3317b595a296d832c949245b96273"
+  },
+  "retrieved_from": "https://raw.githubusercontent.com/DIYgod/RSSHub/574d053ad3f393ba67d635875b70fa4abde2995b/.github/workflows/",
+  "retrieved_at": "2026-10-19"
+}
